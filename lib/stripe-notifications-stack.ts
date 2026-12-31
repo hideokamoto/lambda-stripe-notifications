@@ -149,7 +149,11 @@ export class StripeCheckoutHandler extends Construct {
       // Required properties fixed by the Construct
       entry: join(__dirname, "../lambda/checkout-session.ts"),
       handler: "handler",
-      runtime: cdk.aws_lambda.Runtime.NODEJS_20_X,
+      // The peer range (aws-cdk-lib ^2.0.0) includes versions without Runtime.NODEJS_24_X,
+      // where the constant would be undefined, so the runtime is created by name.
+      runtime: new cdk.aws_lambda.Runtime("nodejs24.x", cdk.aws_lambda.RuntimeFamily.NODEJS, {
+        supportsInlineCode: true,
+      }),
       environment: {
         // Allow users to add additional environment variables
         ...props.lambdaOptions?.environment,
